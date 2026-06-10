@@ -178,8 +178,19 @@
 .btn-stop:hover { background: #f87171; color: #fff; }
 .btn-stop:active { transform: scale(0.96); }
 
-/* 结果页 */
+/* 結果頁 */
 .result h2 { font-size: 1.8rem; color: #a78bfa; margin: 0; }
+
+/* 首次打卡徽章 */
+.firstcheckin-badge {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1c1c1c;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.35rem 1rem;
+  border-radius: 99px;
+  letter-spacing: 0.03em;
+}
 .result-stats {
   display: flex;
   gap: 1.5rem;
@@ -196,3 +207,113 @@
 .result-value.correct { color: #4ade80; }
 .result-value.miss    { color: #f87171; }
 .result-value.acc     { color: #60a5fa; }
+
+/* ===== 打卡系統 ===== */
+
+/* 連續打卡 Banner */
+.checkin-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #13131f;
+  border: 1px solid #2d2d3f;
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+}
+
+.streak {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+.streak-fire  { font-size: 1.4rem; line-height: 1; }
+.streak-num   { font-size: 1.8rem; font-weight: 800; color: #fb923c; line-height: 1; }
+.streak-label { font-size: 0.75rem; color: #64748b; }
+
+.checkin-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.8rem;
+  border-radius: 99px;
+}
+.checkin-badge.done    { background: #14532d55; color: #4ade80; border: 1px solid #4ade8055; }
+.checkin-badge.pending { background: #1e1b3a; color: #94a3b8; border: 1px solid #3d3d5c; }
+
+/* 今日最高分 */
+.today-best {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+.best-score { color: #4ade80; font-weight: 700; font-size: 1rem; }
+.best-acc   { color: #60a5fa; font-weight: 700; }
+
+/* 履歷按鈕 */
+.btn-records {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid #2d2d3f;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-records:hover { border-color: #a78bfa; color: #a78bfa; }
+
+/* 履歷面板 */
+.records-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: 70vh;
+  gap: 0.8rem;
+}
+.records-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.records-header h2 { font-size: 1.2rem; color: #a78bfa; margin: 0; }
+.btn-close {
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 1.2rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+.btn-close:hover { color: #f1f5f9; }
+
+.records-list {
+  width: 100%;
+  overflow-y: auto;
+  max-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-right: 0.2rem;
+}
+.records-list::-webkit-scrollbar { width: 4px; }
+.records-list::-webkit-scrollbar-track { background: transparent; }
+.records-list::-webkit-scrollbar-thumb { background: #3d3d5c; border-radius: 99px; }
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: #13131f;
+  border: 1px solid #2d2d3f;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+}
+.rec-date  { color: #475569; flex: 1; white-space: nowrap; }
+.rec-score { color: #4ade80; font-weight: 600; min-width: 3rem; text-align: right; }
+.rec-miss  { color: #f87171; font-weight: 600; min-width: 3rem; text-align: right; }
+.rec-acc   { color: #60a5fa; font-weight: 700; min-width: 3rem; text-align: right; }

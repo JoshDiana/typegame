@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { words } from '../data/words'
+import { getRecords, saveRecord, calcStreak, checkedToday, todayBest } from '../data/records'
 import './TypingGame.css'
 
 const GAME_DURATION = 60 // 游戏时长（秒）
@@ -24,8 +25,15 @@ export default function TypingGame() {
   const [shake, setShake] = useState(false)
   const [flash, setFlash] = useState(false)
   const [showHint, setShowHint] = useState(true)
+  const [records, setRecords] = useState([])
+  const [showRecords, setShowRecords] = useState(false)
   const inputRef = useRef(null)
   const timerRef = useRef(null)
+
+  // 載入紀錄
+  useEffect(() => {
+    setRecords(getRecords())
+  }, [])
 
   const nextWord = useCallback((q) => {
     if (q.length === 0) {
@@ -55,6 +63,14 @@ export default function TypingGame() {
     setPhase('idle')
     setInput('')
   }
+
+  // 遊戲結束時自動儲存成績
+  useEffect(() => {
+    if (phase === 'result') {
+      const updated = saveRecord({ score, missed })
+      setRecords(updated)
+    }
+  }, [phase])
 
   // 倒计时
   useEffect(() => {
@@ -105,17 +121,67 @@ export default function TypingGame() {
   const timerColor =
     timeLeft > 20 ? '#4ade80' : timeLeft > 10 ? '#facc15' : '#f87171'
 
+  const streak = calcStreak(records)
+  const doneToday = checkedToday(records)
+  const best = todayBest(records)
+  const todayRecords = records.filter(
+    (r) => r.date === new Date().toISOString().slice(0, 10)
+  )
+
   return (
     <div className="game-container">
       <h1 className="title">日本語タイピング</h1>
 
-      {phase === 'idle' && (
+      {phase === 'idle' && !showRecords && (
         <div className="panel">
+          <div className="checkin-banner">
+            <div className="streak">
+              <span className="streak-fire">🔥</span>
+              <span className="streak-num">{streak}</span>
+              <span className="streak-label">日連続</span>
+            </div>
+            <div className={`checkin-badge ${doneToday ? 'done' : 'pending'}`}>
+              {doneToday ? '✅ 本日打卡完了' : '⏳ まだ打卡していません'}
+            </div>
+          </div>
+
+          {best && (
+            <div className="today-best">
+              今日ベスト&nbsp;&nbsp;
+              <span className="best-score">{best.score}</span> 問正解
+              &nbsp;·&nbsp;正確率 <span className="best-acc">{best.accuracy}%</span>
+            </div>
+          )}
+
           <p className="desc">ローマ字で日本語を入力するゲームです</p>
           <p className="desc small">制限時間: {GAME_DURATION}秒</p>
           <button className="btn-start" onClick={startGame}>
             スタート
           </button>
+          {records.length > 0 && (
+            <button className="btn-records" onClick={() => setShowRecords(true)}>
+              📊 履歴を見る ({records.length}件)
+            </button>
+          )}
+        </div>
+      )}
+
+      {phase === 'idle' && showRecords && (
+        <div className="panel records-panel">
+          <div className="records-header">
+            <h2>📊 打卡履歴</h2>
+            <button className="btn-close" onClick={() => setShowRecords(false)}>✕</button>
+          </div>
+          <div className="records-list">
+            {records.slice(0, 50).map((r, i) => (
+              <div key={i} className="record-row">
+                <span className="rec-date">{r.date} {r.time}</span>
+                <span className="rec-score">✅ {r.score}</span>
+                <span className="rec-miss">❌ {r.missed}</span>
+                <span className="rec-acc">{r.accuracy}%</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -187,6 +253,9 @@ export default function TypingGame() {
       {phase === 'result' && (
         <div className="panel result">
           <h2>結果</h2>
+          {todayRecords.length === 1 && (
+            <div className="firstcheckin-badge">🎉 本日初打卡！</div>
+          )}
           <div className="result-stats">
             <div className="result-item">
               <span className="result-label">正解数</span>
@@ -208,6 +277,9 @@ export default function TypingGame() {
           </div>
           <button className="btn-start" onClick={startGame}>
             もう一回
+          </button>
+          <button className="btn-records" onClick={() => { setPhase('idle'); setShowRecords(true) }}>
+            📊 履歴を見る
           </button>
         </div>
       )}
